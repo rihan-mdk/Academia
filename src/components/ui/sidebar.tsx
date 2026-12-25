@@ -206,10 +206,10 @@ export const SidebarLink = ({
   );
 
   const sharedClass = cn(
-    "flex items-center justify-start gap-3 group/sidebar px-2.5 py-2.5 rounded-xl transition-colors",
+    "flex items-center justify-start gap-3 group/sidebar px-3 py-2.5 rounded-xl transition-colors",
     link.active
-      ? "bg-[#F5D328] text-[#2A1508] font-semibold shadow-xs"
-      : "text-[#6B5647] hover:bg-[#F3EAD0]/75 hover:text-[#2A1508]",
+      ? "bg-[#4B1D6E] text-[#FBF5E0] md:bg-[#F5D328] md:text-[#2A1508] font-semibold shadow-xs"
+      : "text-[#2A1508] md:text-[#6B5647] hover:bg-[#F3EAD0]/75 hover:text-[#2A1508]",
     className
   );
 

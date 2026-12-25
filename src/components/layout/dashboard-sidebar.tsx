@@ -183,6 +183,9 @@ export function DashboardSidebar({ profile }: { profile: Profile | null }) {
             }}
             className="text-[#B42318] hover:bg-[#B42318]/10 hover:text-[#B42318]"
           />
+          <p className="md:hidden px-3 pt-1 text-xs text-[#6B5647]">
+            academics@academia-campus.edu
+          </p>
         </div>
       </SidebarBody>
     </Sidebar>
