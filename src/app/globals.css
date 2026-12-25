@@ -1,0 +1,203 @@
+@import "tailwindcss";
+
+:root {
+  --background: #FBF5E0;
+  --foreground: #2A1508;
+  --card: #FFFDF7;
+  --card-foreground: #2A1508;
+  --popover: #FFFDF7;
+  --popover-foreground: #2A1508;
+  --primary: #F5D328;
+  --primary-foreground: #2A1508;
+  --secondary: #4B1D6E;
+  --secondary-foreground: #FBF5E0;
+  --muted: #F3EAD0;
+  --muted-foreground: #6B5647;
+  --accent: #F5D328;
+  --accent-foreground: #2A1508;
+  --destructive: #B42318;
+  --destructive-foreground: #FFFDF7;
+  --border: rgba(42, 21, 8, 0.12);
+  --input: rgba(42, 21, 8, 0.16);
+  --ring: #4B1D6E;
+  --radius: 0.875rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+* {
+  border-color: var(--border);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Restrained Glass UI & Bento Utilities */
+.glass-nav {
+  background: rgba(251, 245, 224, 0.62);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border-bottom: 1px solid rgba(42, 21, 8, 0.08);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.45),
+    0 6px 24px -8px rgba(42, 21, 8, 0.08);
+}
+
+.glass-surface {
+  background: rgba(255, 253, 247, 0.74);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(42, 21, 8, 0.1);
+  box-shadow: 0 4px 24px -4px rgba(42, 21, 8, 0.05);
+}
+
+.bento-card {
+  background: var(--card);
+  border: 1px solid rgba(42, 21, 8, 0.1);
+  border-radius: 1.125rem;
+  box-shadow: 0 2px 12px -2px rgba(42, 21, 8, 0.04);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease;
+}
+
+.bento-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(75, 29, 110, 0.24);
+  box-shadow: 0 12px 30px -8px rgba(42, 21, 8, 0.09);
+}
+
+/* Subtle dot pattern for hero/headers */
+.bg-ecru-grid {
+  background-image: radial-gradient(rgba(42, 21, 8, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Hide scrollbars while keeping scrollability */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Intro & Landing Motion Keyframes */
+@keyframes academiaLogoEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.9);
+    filter: blur(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes academiaFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes academiaLineExpand {
+  0% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes academiaProgressFill {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes academiaFloatSlow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-logo-enter {
+  animation: academiaLogoEnter 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-fade-up {
+  opacity: 0;
+  animation: academiaFadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-line-expand {
+  transform-origin: center;
+  animation: academiaLineExpand 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.3s forwards;
+  opacity: 0;
+}
+
+.animate-progress-fill {
+  transform-origin: left;
+  animation: academiaProgressFill 2.1s cubic-bezier(0.4, 0, 0.2, 1) 0.15s forwards;
+}
+
+.animate-float-slow {
+  animation: academiaFloatSlow 6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-logo-enter,
+  .animate-fade-up,
+  .animate-line-expand,
+  .animate-progress-fill,
+  .animate-float-slow {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+}
