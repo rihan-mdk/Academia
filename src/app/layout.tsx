@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import { NavigationLoader } from "@/components/ui/navigation-loader";
 import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -42,6 +44,9 @@ export default function RootLayout({
       className={`${plusJakarta.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-[#FBF5E0] text-[#2A1508] selection:bg-[#F5D328] selection:text-[#2A1508]">
+        <Suspense fallback={null}>
+          <NavigationLoader />
+        </Suspense>
         {children}
       </body>
     </html>

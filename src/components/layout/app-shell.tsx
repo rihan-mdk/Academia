@@ -7,6 +7,7 @@ import { ArrowRight, Menu, X } from "lucide-react";
 import { AcademiaLogo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { Tabs, type Tab } from "@/components/ui/vercel-tabs";
+import { triggerNavigationLoader } from "@/components/ui/navigation-loader";
 import { Footer } from "@/components/layout/footer";
 
 const NAV_TABS: Tab[] = [
@@ -34,6 +35,9 @@ export function AppShell({
     : "/";
 
   function handleTabChange(tabId: string) {
+    if (tabId !== pathname) {
+      triggerNavigationLoader();
+    }
     router.push(tabId);
   }
 
