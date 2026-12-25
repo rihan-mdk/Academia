@@ -110,20 +110,29 @@ export function ResourceCard({
       )}
     >
       <div className="space-y-2.5 min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="default">
-            {getResourceTypeLabel(resource.resource_type)}
-          </Badge>
-          {resource.is_verified ? (
-            <Badge variant="verified">
-              <CheckCircle2 className="h-3 w-3" />
-              Verified
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant="default">
+              {getResourceTypeLabel(resource.resource_type)}
             </Badge>
-          ) : (
-            <Badge variant="muted">{resource.approval_status}</Badge>
-          )}
+            {resource.is_verified ? (
+              <Badge variant="verified">
+                <CheckCircle2 className="h-3 w-3" />
+                Verified
+              </Badge>
+            ) : (
+              <Badge variant="muted">{resource.approval_status}</Badge>
+            )}
+          </div>
           {resource.academic_year ? (
-            <Badge variant="outline">{resource.academic_year}</Badge>
+            <span className="font-mono text-xs font-semibold text-[#6B5647] md:hidden">
+              {resource.academic_year}
+            </span>
+          ) : null}
+          {resource.academic_year ? (
+            <Badge variant="outline" className="hidden md:inline-flex">
+              {resource.academic_year}
+            </Badge>
           ) : null}
         </div>
 
@@ -164,8 +173,12 @@ export function ResourceCard({
         )}
       >
         <Link href={`/resources/${resource.id}`} className="flex-1 sm:flex-initial">
-          <Button variant="secondary" size="sm" className="w-full gap-1.5">
-            <Eye className="h-3.5 w-3.5" />
+          <Button
+            variant="secondary"
+            size="sm"
+            className="w-full gap-1.5 h-10 rounded-full md:h-8 md:rounded-lg"
+          >
+            <Eye className="h-4 w-4 md:h-3.5 md:w-3.5" />
             Preview
           </Button>
         </Link>
@@ -175,15 +188,15 @@ export function ResourceCard({
           size="sm"
           onClick={handleDownload}
           disabled={downloading}
-          className="gap-1.5"
+          className="h-10 w-10 rounded-full p-0 md:h-8 md:w-auto md:rounded-lg md:px-3 gap-1.5"
           title="Download PDF"
         >
           {downloading ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            <Loader2 className="h-4 w-4 md:h-3.5 md:w-3.5 animate-spin" />
           ) : (
-            <Download className="h-3.5 w-3.5" />
+            <Download className="h-4 w-4 md:h-3.5 md:w-3.5" />
           )}
-          <span className="hidden sm:inline">Download</span>
+          <span className="hidden md:inline">Download</span>
         </Button>
 
         <Button
@@ -191,12 +204,12 @@ export function ResourceCard({
           size="icon"
           onClick={handleBookmark}
           disabled={bookmarkLoading}
-          className="h-8 w-8 shrink-0"
+          className="h-10 w-10 rounded-full md:h-8 md:w-8 md:rounded-xl shrink-0"
           aria-label={bookmarked ? "Remove bookmark" : "Bookmark resource"}
           title={bookmarked ? "Bookmarked" : "Bookmark"}
         >
           <Bookmark
-            className={cn("h-3.5 w-3.5", bookmarked && "fill-current")}
+            className={cn("h-4 w-4 md:h-3.5 md:w-3.5", bookmarked && "fill-current")}
           />
         </Button>
       </div>

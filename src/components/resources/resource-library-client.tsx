@@ -60,6 +60,7 @@ export function ResourceLibraryClient({
     searchParams.get("year") ?? ""
   );
   const [layout, setLayout] = useState<"grid" | "list">("grid");
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [bookmarkSet, setBookmarkSet] = useState(() => new Set(bookmarkedIds));
 
   const academicYears = useMemo(() => {
@@ -144,9 +145,111 @@ export function ResourceLibraryClient({
   );
 
   return (
-    <div className="space-y-6">
-      {/* Category Pills */}
-      <div className="flex flex-wrap gap-2">
+    <div className="space-y-4 md:space-y-6">
+      {/* Mobile Stitch Search + Filter Toggle Bar */}
+      <div className="flex md:hidden items-center gap-2">
+        <div className="relative flex-1">
+          <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B5647]" />
+          <Input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search notes, codes, topics..."
+            className="pl-10 rounded-xl bg-[#FFFDF7]"
+          />
+        </div>
+        <button
+          type="button"
+          onClick={() => setMobileFiltersOpen((prev) => !prev)}
+          aria-label="Filter by semester and year"
+          aria-expanded={mobileFiltersOpen}
+          className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-colors cursor-pointer ${
+            mobileFiltersOpen || hasActiveFilters
+              ? "border-[#4B1D6E] bg-[#4B1D6E]/10 text-[#4B1D6E]"
+              : "border-[#2A1508]/15 bg-[#FFFDF7] text-[#2A1508]"
+          }`}
+        >
+          <SlidersHorizontal className="h-4 w-4" />
+        </button>
+      </div>
+
+      {/* Mobile Collapsible Compact Filter Strip */}
+      {mobileFiltersOpen ? (
+        <div className="md:hidden rounded-xl border border-[#2A1508]/12 bg-[#FFFDF7] p-3 grid grid-cols-2 gap-2.5">
+          <Select
+            value={semesterId}
+            onChange={(e) => {
+              setSemesterId(e.target.value);
+              setSubjectId("");
+              setModuleId("");
+            }}
+            aria-label="Filter by semester"
+          >
+            <option value="">All Semesters</option>
+            {semesters.map((s) => (
+              <option key={s.id} value={s.id}>
+                Semester {s.semester_number}
+              </option>
+            ))}
+          </Select>
+
+          <Select
+            value={academicYear}
+            onChange={(e) => setAcademicYear(e.target.value)}
+            aria-label="Filter by academic year"
+          >
+            <option value="">All Years</option>
+            {academicYears.map((yr) => (
+              <option key={yr} value={yr}>
+                {yr}
+              </option>
+            ))}
+          </Select>
+
+          <Select
+            value={subjectId}
+            onChange={(e) => {
+              setSubjectId(e.target.value);
+              setModuleId("");
+            }}
+            aria-label="Filter by subject"
+          >
+            <option value="">All Subjects</option>
+            {availableSubjects.map((sub) => (
+              <option key={sub.id} value={sub.id}>
+                {sub.subject_code} — {sub.name}
+              </option>
+            ))}
+          </Select>
+
+          <Select
+            value={moduleId}
+            onChange={(e) => setModuleId(e.target.value)}
+            aria-label="Filter by module"
+          >
+            <option value="">All Modules</option>
+            {availableModules.map((mod) => (
+              <option key={mod.id} value={mod.id}>
+                Mod {mod.module_number}: {mod.module_name}
+              </option>
+            ))}
+          </Select>
+
+          {hasActiveFilters ? (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={resetFilters}
+              className="col-span-2 gap-1.5"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              Reset Filters
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
+
+      {/* Category Pills (Single-Row Scrollable on Mobile, Wrapped on Desktop) */}
+      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 md:flex-wrap md:overflow-visible md:pb-0">
         {RESOURCE_CATEGORIES.map((cat) => {
           const active = resourceType === cat.value;
           return (
@@ -154,7 +257,7 @@ export function ResourceLibraryClient({
               key={cat.value || "all"}
               type="button"
               onClick={() => setResourceType(cat.value)}
-              className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+              className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
                 active
                   ? "bg-[#4B1D6E] text-[#FBF5E0] shadow-sm"
                   : "border border-[#2A1508]/12 bg-[#FFFDF7] text-[#6B5647] hover:border-[#4B1D6E]/30 hover:text-[#2A1508]"
@@ -166,8 +269,8 @@ export function ResourceLibraryClient({
         })}
       </div>
 
-      {/* Smart Search & Filters Bar */}
-      <div className="bento-card p-4 sm:p-5 space-y-4">
+      {/* Desktop Smart Search & Filters Bar (Untouched) */}
+      <div className="hidden md:block bento-card p-5 space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="relative flex-1">
             <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B5647]" />

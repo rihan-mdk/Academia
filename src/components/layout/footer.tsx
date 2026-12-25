@@ -4,7 +4,7 @@ import { AcademiaLogo } from "@/components/brand/logo";
 
 export function Footer() {
   return (
-    <footer className="border-t border-[#2A1508]/10 bg-[#FFFDF7]">
+    <footer className="hidden md:block border-t border-[#2A1508]/10 bg-[#FFFDF7]">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-8 md:grid-cols-4">
           <div className="md:col-span-2 space-y-3">

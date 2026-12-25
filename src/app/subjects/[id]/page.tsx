@@ -63,18 +63,34 @@ export default async function SubjectDetailPage({
 
   return (
     <AppShell isAuthenticated={Boolean(user)}>
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8 space-y-6">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 md:py-8 sm:px-6 lg:px-8 space-y-5 md:space-y-6">
         <div className="space-y-3">
-          <Link
-            href="/subjects"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4B1D6E] hover:underline"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            All Subjects
-          </Link>
+          <div className="flex items-center justify-between gap-2">
+            <Link
+              href="/subjects"
+              className="inline-flex items-center gap-1.5 text-sm md:text-xs font-semibold text-[#4B1D6E] hover:underline"
+            >
+              <ArrowLeft className="h-4 w-4 md:h-3.5 md:w-3.5" />
+              All Subjects
+            </Link>
+            <Badge variant="default" className="md:hidden font-mono">
+              {subject.subject_code}
+            </Badge>
+          </div>
 
-          <div className="bento-card p-6 glass-surface">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#6B5647]">
+          <div className="bento-card p-5 md:p-6 glass-surface">
+            <div className="flex items-center justify-between gap-2 md:hidden text-xs font-semibold text-[#4B1D6E]">
+              <span>
+                {subject.department?.code ?? "Dept"} · Semester{" "}
+                {subject.semester?.semester_number ?? "—"}
+              </span>
+              <span className="font-mono text-[#6B5647] tabular-nums">
+                {(modRes.data ?? []).length}{" "}
+                {(modRes.data ?? []).length === 1 ? "module" : "modules"}
+              </span>
+            </div>
+
+            <div className="hidden md:flex flex-wrap items-center gap-2 text-xs font-semibold text-[#6B5647]">
               <span>{subject.department?.name ?? "Department"}</span>
               <ChevronRight className="h-3.5 w-3.5" />
               <span>
@@ -85,16 +101,16 @@ export default async function SubjectDetailPage({
             </div>
 
             <div className="mt-2 flex flex-wrap items-center gap-3">
-              <h1 className="text-2xl font-extrabold tracking-tight text-[#2A1508] sm:text-3xl">
+              <h1 className="text-xl md:text-3xl font-extrabold tracking-tight text-[#2A1508]">
                 {subject.name}
               </h1>
-              <Badge variant="default" className="font-mono">
+              <Badge variant="default" className="hidden md:inline-flex font-mono">
                 {subject.subject_code}
               </Badge>
             </div>
 
             {subject.description ? (
-              <p className="mt-2 max-w-3xl text-sm text-[#6B5647]">
+              <p className="mt-2 max-w-3xl text-xs md:text-sm text-[#6B5647]">
                 {subject.description}
               </p>
             ) : null}

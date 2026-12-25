@@ -75,15 +75,21 @@ export default async function ResourcesPage({
 
   return (
     <AppShell isAuthenticated={isAuthenticated}>
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8 space-y-6">
-        <div className="space-y-2">
-          <h1 className="text-3xl font-extrabold tracking-tight text-[#2A1508]">
-            Academic Resource Library
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 md:py-8 sm:px-6 lg:px-8 space-y-5 md:space-y-6">
+        <div className="flex items-center justify-between gap-3 md:block md:space-y-2">
+          <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-[#2A1508]">
+            <span className="md:hidden">Resource Library</span>
+            <span className="hidden md:inline">Academic Resource Library</span>
           </h1>
-          <p className="text-sm text-[#6B5647]">
+          <p className="hidden md:block text-sm text-[#6B5647]">
             Discover verified notes, previous university question papers, IA
             papers, question banks, and lab manuals for your department.
           </p>
+          {activeDepartment ? (
+            <span className="md:hidden font-mono text-xs font-semibold text-[#6B5647] tabular-nums shrink-0">
+              {resources.length} {resources.length === 1 ? "resource" : "resources"}
+            </span>
+          ) : null}
         </div>
 
         {!configured ? (

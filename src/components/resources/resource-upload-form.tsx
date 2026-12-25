@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertCircle,
   CheckCircle2,
@@ -11,6 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Progress } from "@/components/ui/progress-1";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { createClient } from "@/lib/supabase/client";
@@ -60,8 +62,23 @@ export function ResourceUploadForm({
   const [file, setFile] = useState<File | null>(null);
 
   const [loading, setLoading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [showSuccessAnimation, setShowSuccessAnimation] = useState(false);
+  const successTimerRef = useRef<number | null>(null);
+  const progressTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (successTimerRef.current) {
+        window.clearTimeout(successTimerRef.current);
+      }
+      if (progressTimerRef.current) {
+        window.clearInterval(progressTimerRef.current);
+      }
+    };
+  }, []);
 
   const filteredSubjects = useMemo(
     () =>
@@ -101,6 +118,14 @@ export function ResourceUploadForm({
     }
 
     setLoading(true);
+    setUploadProgress(15);
+    if (progressTimerRef.current) {
+      window.clearInterval(progressTimerRef.current);
+    }
+    progressTimerRef.current = window.setInterval(() => {
+      setUploadProgress((prev) => (prev < 88 ? prev + 9 : prev));
+    }, 280);
+
     try {
       const supabase = createClient();
       const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
@@ -115,10 +140,16 @@ export function ResourceUploadForm({
         });
 
       if (uploadError) {
+        if (progressTimerRef.current) {
+          window.clearInterval(progressTimerRef.current);
+        }
+        setUploadProgress(0);
         setError(`Storage upload failed: ${uploadError.message}`);
         setLoading(false);
         return;
       }
+
+      setUploadProgress(92);
 
       const isAdmin = mode === "admin";
       const { data: insertedResource, error: insertError } = await supabase
@@ -142,6 +173,10 @@ export function ResourceUploadForm({
         .single();
 
       if (insertError || !insertedResource) {
+        if (progressTimerRef.current) {
+          window.clearInterval(progressTimerRef.current);
+        }
+        setUploadProgress(0);
         setError(insertError?.message ?? "Failed to save resource metadata.");
         setLoading(false);
         return;
@@ -155,6 +190,11 @@ export function ResourceUploadForm({
         });
       }
 
+      if (progressTimerRef.current) {
+        window.clearInterval(progressTimerRef.current);
+      }
+      setUploadProgress(100);
+
       setTitle("");
       setDescription("");
       setFile(null);
@@ -163,9 +203,21 @@ export function ResourceUploadForm({
           ? "Resource uploaded and published to the library."
           : "Resource submitted! It will appear in the library once approved by an admin."
       );
+      setShowSuccessAnimation(true);
+      if (successTimerRef.current) {
+        window.clearTimeout(successTimerRef.current);
+      }
+      successTimerRef.current = window.setTimeout(() => {
+        setShowSuccessAnimation(false);
+        setUploadProgress(0);
+      }, 2800);
       setLoading(false);
       router.refresh();
     } catch (err) {
+      if (progressTimerRef.current) {
+        window.clearInterval(progressTimerRef.current);
+      }
+      setUploadProgress(0);
       setError(err instanceof Error ? err.message : "Upload failed.");
       setLoading(false);
     }
@@ -322,20 +374,96 @@ export function ResourceUploadForm({
         <Label htmlFor="pdfFile">PDF Document</Label>
         <label
           htmlFor="pdfFile"
-          className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-[#2A1508]/25 bg-[#FBF5E0]/60 p-6 text-center hover:border-[#4B1D6E] transition-colors"
+          className="relative flex min-h-[144px] cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed border-[#2A1508]/25 bg-[#FBF5E0]/60 p-6 text-center hover:border-[#4B1D6E] transition-colors"
         >
-          <FileUp className="h-7 w-7 text-[#4B1D6E]" />
-          <p className="mt-2 text-sm font-semibold text-[#2A1508]">
-            {file ? file.name : "Click to select a PDF file"}
-          </p>
-          <p className="mt-0.5 text-xs text-[#6B5647]">
-            PDF format only · Max 50 MB recommended
-          </p>
+          <AnimatePresence mode="wait">
+            {showSuccessAnimation ? (
+              <motion.div
+                key="upload-success"
+                initial={{ opacity: 0, scale: 0.94 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.96 }}
+                transition={{ duration: 0.25 }}
+                className="flex flex-col items-center justify-center"
+              >
+                <motion.div
+                  initial={{ scale: 0.65, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ type: "spring", stiffness: 280, damping: 18 }}
+                  className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#4B1D6E] text-[#F5D328] shadow-sm"
+                >
+                  <svg
+                    className="h-6 w-6"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <motion.path
+                      d="M5 13l4 4L19 7"
+                      initial={{ pathLength: 0 }}
+                      animate={{ pathLength: 1 }}
+                      transition={{ duration: 0.4, delay: 0.1, ease: "easeOut" }}
+                    />
+                  </svg>
+                </motion.div>
+                <p className="mt-2.5 text-sm font-bold text-[#2A1508]">
+                  Successfully Uploaded
+                </p>
+                <p className="mt-0.5 text-xs text-[#6B5647]">
+                  {mode === "admin"
+                    ? "Published to the resource library"
+                    : "Sent for admin verification"}
+                </p>
+              </motion.div>
+            ) : loading ? (
+              <motion.div
+                key="uploading"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="flex w-full max-w-xs flex-col items-center justify-center"
+              >
+                <Loader2 className="h-6 w-6 animate-spin text-[#4B1D6E]" />
+                <p className="mt-2 text-sm font-semibold text-[#2A1508] truncate max-w-full">
+                  Uploading {file?.name ?? "PDF"}...
+                </p>
+                <Progress
+                  value={uploadProgress}
+                  className="mt-3 h-1.5 w-full bg-[#2A1508]/10"
+                  indicatorClassName="duration-300 ease-out bg-gradient-to-r from-[#F5D328] via-[#8B458F] to-[#4B1D6E]"
+                />
+                <span className="mt-1.5 font-mono text-[11px] font-medium text-[#6B5647]">
+                  {uploadProgress}%
+                </span>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="idle"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="flex flex-col items-center justify-center"
+              >
+                <FileUp className="h-7 w-7 text-[#4B1D6E]" />
+                <p className="mt-2 text-sm font-semibold text-[#2A1508]">
+                  {file ? file.name : "Click to select a PDF file"}
+                </p>
+                <p className="mt-0.5 text-xs text-[#6B5647]">
+                  PDF format only · Max 50 MB recommended
+                </p>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
           <input
             id="pdfFile"
             type="file"
             accept="application/pdf,.pdf"
             className="sr-only"
+            disabled={loading}
             onChange={(e) => setFile(e.target.files?.[0] ?? null)}
           />
         </label>
