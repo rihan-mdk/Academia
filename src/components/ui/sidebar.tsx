@@ -2,6 +2,7 @@
 
 import { cn } from "@/lib/utils";
 import Link, { LinkProps } from "next/link";
+import Image from "next/image";
 import React, { useState, createContext, useContext } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
@@ -121,8 +122,16 @@ export const MobileSidebar = ({
         )}
         {...props}
       >
-        <Link href="/" className="font-extrabold text-base text-[#2A1508]">
-          Academia
+        <Link href="/" className="flex items-center focus:outline-none">
+          <Image
+            src="/academia-logo.png"
+            alt="Academia"
+            width={64}
+            height={40}
+            priority
+            unoptimized
+            className="h-8 w-auto object-contain"
+          />
         </Link>
         <button
           type="button"
