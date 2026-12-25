@@ -301,9 +301,9 @@ export default async function StudentDashboardPage() {
 
       {/* Quick Access & Continue Reading */}
       <section className="grid gap-5 lg:grid-cols-12">
-        <div className="lg:col-span-7 space-y-3">
+        <div className="lg:col-span-7 space-y-3 min-w-0">
           <h2 className="text-base font-bold text-[#2A1508]">Quick Access</h2>
-          <div className="grid grid-cols-2 gap-3 md:gap-3.5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-3.5">
             {quickAccess.map((item) => {
               const Icon = item.icon;
               return (

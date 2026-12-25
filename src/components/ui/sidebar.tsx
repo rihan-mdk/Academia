@@ -126,39 +126,55 @@ export const MobileSidebar = ({
         <button
           type="button"
           onClick={() => setOpen(!open)}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#2A1508]/12 bg-[#FFFDF7] text-[#2A1508] cursor-pointer"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#2A1508]/12 bg-[#FFFDF7] text-[#2A1508] cursor-pointer"
           aria-label="Open navigation menu"
         >
           <Menu className="h-5 w-5" />
         </button>
-        <AnimatePresence>
-          {open && (
+      </div>
+
+      <AnimatePresence>
+        {open && (
+          <div className="fixed inset-0 z-[100] flex md:hidden">
+            {/* Dimmed Scrim Tap Area */}
             <motion.div
-              initial={{ x: "-100%", opacity: 0 }}
-              animate={{ x: 0, opacity: 1 }}
-              exit={{ x: "-100%", opacity: 0 }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.22 }}
+              onClick={() => setOpen(false)}
+              className="fixed inset-0 bg-[#1E1A20]/45 backdrop-blur-[2px]"
+              aria-hidden="true"
+            />
+
+            {/* Slide-Over Stitch Navigation Drawer */}
+            <motion.aside
+              initial={{ x: "-100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "-100%" }}
               transition={{
-                duration: 0.28,
-                ease: "easeInOut",
+                duration: 0.26,
+                ease: [0.22, 1, 0.36, 1],
               }}
+              aria-label="Primary navigation"
               className={cn(
-                "fixed h-full w-full inset-0 bg-[#FFFDF7] p-6 z-[100] flex flex-col justify-between overflow-y-auto",
+                "relative z-10 h-full w-80 max-w-[85vw] bg-[#FBF5E0] border-r border-[#2A1508]/12 p-4 flex flex-col justify-between overflow-y-auto shadow-2xl",
                 className
               )}
             >
               <button
                 type="button"
-                className="absolute right-5 top-5 z-50 inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#2A1508]/12 bg-[#FBF5E0] text-[#2A1508] cursor-pointer"
+                className="absolute right-4 top-4 z-50 inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#2A1508]/12 bg-[#FFFDF7] text-[#2A1508] cursor-pointer hover:bg-[#F3EAD0]"
                 onClick={() => setOpen(false)}
                 aria-label="Close navigation menu"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
               {children}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+            </motion.aside>
+          </div>
+        )}
+      </AnimatePresence>
     </>
   );
 };

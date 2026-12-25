@@ -114,9 +114,35 @@ export function DashboardSidebar({ profile }: { profile: Profile | null }) {
     <Sidebar open={open} setOpen={setOpen}>
       <SidebarBody className="justify-between gap-4">
         <div className="no-scrollbar flex flex-1 flex-col overflow-y-auto overflow-x-hidden">
-          <DashboardBrand />
+          <div className="pb-3 border-b border-[#2A1508]/10 md:border-b-0 md:pb-0">
+            <DashboardBrand />
+          </div>
 
-          <div className="mt-5 flex flex-col gap-0.5">
+          {profile ? (
+            <div className="mt-4 flex md:hidden items-center gap-3 rounded-xl border border-[#2A1508]/10 bg-[#FFFDF7] p-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#4B1D6E] text-xs font-bold text-[#FBF5E0]">
+                {profile.full_name
+                  .split(" ")
+                  .map((p) => p[0])
+                  .join("")
+                  .slice(0, 2)
+                  .toUpperCase()}
+              </div>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-bold text-[#2A1508]">
+                  {profile.full_name}
+                </p>
+                <p className="truncate font-mono text-[11px] font-semibold text-[#6B5647]">
+                  {profile.department?.code ?? "DEPT"} ·{" "}
+                  {profile.semester?.semester_number
+                    ? `Semester ${profile.semester.semester_number}`
+                    : "Sem —"}
+                </p>
+              </div>
+            </div>
+          ) : null}
+
+          <div className="mt-4 md:mt-5 flex flex-col gap-0.5">
             {navItems.map((link) => (
               <SidebarLink key={link.href} link={link} className="py-2" />
             ))}

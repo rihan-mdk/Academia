@@ -61,7 +61,7 @@ export function RecentlyViewedSection() {
   }
 
   return (
-    <div className="bento-card p-5">
+    <div className="bento-card p-4 sm:p-5 overflow-hidden">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2 text-sm font-bold text-[#2A1508]">
           <Clock className="h-4 w-4 text-[#4B1D6E]" />
