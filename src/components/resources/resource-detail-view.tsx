@@ -179,7 +179,7 @@ export function ResourceDetailView({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <div className="hidden md:flex flex-wrap items-center gap-2.5 shrink-0">
             <Button
               variant={bookmarked ? "default" : "outline"}
               onClick={handleBookmark}
@@ -211,6 +211,34 @@ export function ResourceDetailView({
 
       {/* PDF.js Viewer */}
       <PdfViewer url={signedUrl} title={resource.title} />
+
+      {/* Mobile Sticky Bottom Action Dock (Stitch PDF Preview Sheet) */}
+      <div className="sticky bottom-0 z-30 -mx-4 flex md:hidden items-center gap-2.5 border-t border-[#2A1508]/12 bg-[#FFFDF7]/95 px-4 py-3 backdrop-blur-md">
+        <Button
+          variant="secondary"
+          onClick={handleDownload}
+          disabled={downloading}
+          className="flex-1 h-10 rounded-full gap-2"
+        >
+          {downloading ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <Download className="h-4 w-4" />
+          )}
+          Download PDF
+        </Button>
+
+        <Button
+          variant={bookmarked ? "default" : "outline"}
+          size="icon"
+          onClick={handleBookmark}
+          disabled={bookmarkLoading}
+          className="h-10 w-10 rounded-full shrink-0"
+          aria-label={bookmarked ? "Remove bookmark" : "Bookmark resource"}
+        >
+          <Bookmark className={cn("h-4 w-4", bookmarked && "fill-current")} />
+        </Button>
+      </div>
     </div>
   );
 }

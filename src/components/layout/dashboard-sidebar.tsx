@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import Image from "next/image";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { AcademiaLogo } from "@/components/brand/logo";
 import {
   Bookmark,
   BookOpen,
@@ -30,24 +29,12 @@ import type { Profile } from "@/types/database";
 function DashboardBrand() {
   const { open } = useSidebar();
   return (
-    <Link
+    <AcademiaLogo
       href="/dashboard"
-      className="flex items-center justify-center md:justify-start px-0.5 py-1 focus:outline-none"
-    >
-      <Image
-        src="/academia-logo.png"
-        alt="Academia"
-        width={120}
-        height={78}
-        priority
-        unoptimized
-        className={
-          open
-            ? "h-11 w-auto object-contain transition-all duration-200"
-            : "h-8 w-auto object-contain transition-all duration-200"
-        }
-      />
-    </Link>
+      size="md"
+      iconOnly={!open}
+      className="px-0.5 py-1 justify-center md:justify-start"
+    />
   );
 }
 

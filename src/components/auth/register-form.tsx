@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
+import { Eye, EyeOff, Loader2, AlertCircle, CheckCircle2, User, Mail, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -109,36 +109,45 @@ export function RegisterForm({
 
       <div className="space-y-1.5">
         <Label htmlFor="fullName">Full Name</Label>
-        <Input
-          id="fullName"
-          type="text"
-          placeholder="Aarav Sharma"
-          value={fullName}
-          onChange={(e) => setFullName(e.target.value)}
-          required
-        />
+        <div className="relative">
+          <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B5647]" />
+          <Input
+            id="fullName"
+            type="text"
+            placeholder="Mohammad Rihan"
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+            className="h-11 pl-10"
+            required
+          />
+        </div>
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="email">Email Address</Label>
-        <Input
-          id="email"
-          type="email"
-          autoComplete="email"
-          placeholder="student@college.edu"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
+        <Label htmlFor="email">Campus Email</Label>
+        <div className="relative">
+          <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B5647]" />
+          <Input
+            id="email"
+            type="email"
+            autoComplete="email"
+            placeholder="student@academia-campus.edu"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="h-11 pl-10"
+            required
+          />
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1.5">
           <Label htmlFor="department">Department</Label>
           <Select
             id="department"
             value={departmentId}
             onChange={(e) => setDepartmentId(e.target.value)}
+            className="h-11"
             required={departments.length > 0}
           >
             {departments.length === 0 ? (
@@ -159,6 +168,7 @@ export function RegisterForm({
             id="semester"
             value={semesterId}
             onChange={(e) => setSemesterId(e.target.value)}
+            className="h-11"
             required={semesters.length > 0}
           >
             {semesters.length === 0 ? (
@@ -177,14 +187,15 @@ export function RegisterForm({
       <div className="space-y-1.5">
         <Label htmlFor="password">Password</Label>
         <div className="relative">
+          <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B5647]" />
           <Input
             id="password"
             type={showPassword ? "text" : "password"}
             autoComplete="new-password"
-            placeholder="Minimum 6 characters"
+            placeholder="At least 6 characters"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="pr-10"
+            className="h-11 pl-10 pr-10"
             required
           />
           <button
@@ -202,7 +213,12 @@ export function RegisterForm({
         </div>
       </div>
 
-      <Button type="submit" className="w-full" disabled={loading}>
+      <Button
+        type="submit"
+        variant="secondary"
+        className="w-full h-11 rounded-full"
+        disabled={loading}
+      >
         {loading ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -213,15 +229,17 @@ export function RegisterForm({
         )}
       </Button>
 
-      <p className="pt-2 text-center text-xs text-[#6B5647]">
-        Already have an account?{" "}
-        <Link
-          href="/login"
-          className="font-bold text-[#4B1D6E] hover:underline"
-        >
-          Sign in
-        </Link>
-      </p>
+      <div className="pt-2 border-t border-[#2A1508]/10 text-center">
+        <p className="text-xs text-[#6B5647]">
+          Already have an account?{" "}
+          <Link
+            href="/login"
+            className="font-bold text-[#4B1D6E] hover:underline"
+          >
+            Sign In
+          </Link>
+        </p>
+      </div>
     </form>
   );
 }

@@ -12,16 +12,14 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { ResourceCard } from "@/components/resources/resource-card";
 import { RecentlyViewedSection } from "@/components/dashboard/recently-viewed";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import {
   getCurrentProfile,
   getUserBookmarkedIds,
-  RESOURCE_SELECT,
 } from "@/lib/queries/resources";
-import type { Announcement, Resource } from "@/types/database";
+import type { Announcement } from "@/types/database";
 
 export const metadata = {
   title: "Student Dashboard",
@@ -65,18 +63,10 @@ export default async function StudentDashboardPage() {
     .eq("approval_status", "approved")
     .eq("resource_type", "internal_paper");
 
-  const recentQuery = supabase
-    .from("resources")
-    .select(RESOURCE_SELECT)
-    .eq("approval_status", "approved")
-    .order("created_at", { ascending: false })
-    .limit(4);
-
   if (deptId) {
     notesQuery.eq("department_id", deptId);
     qpQuery.eq("department_id", deptId);
     iaQuery.eq("department_id", deptId);
-    recentQuery.eq("department_id", deptId);
   }
 
   const [
@@ -84,25 +74,12 @@ export default async function StudentDashboardPage() {
     qpCountRes,
     iaCountRes,
     bookmarkIds,
-    recentRes,
-    recommendedRes,
     announcementsRes,
   ] = await Promise.all([
     notesQuery,
     qpQuery,
     iaQuery,
     getUserBookmarkedIds(supabase, profile.id),
-    recentQuery,
-    profile.department_id && profile.semester_id
-      ? supabase
-          .from("resources")
-          .select(RESOURCE_SELECT)
-          .eq("approval_status", "approved")
-          .eq("department_id", profile.department_id)
-          .eq("semester_id", profile.semester_id)
-          .order("created_at", { ascending: false })
-          .limit(4)
-      : Promise.resolve({ data: [] as Resource[] }),
     supabase
       .from("announcements")
       .select("*")
@@ -110,14 +87,12 @@ export default async function StudentDashboardPage() {
       .limit(2),
   ]);
 
-  const recentResources = (recentRes.data as Resource[]) ?? [];
-  const recommendedResources = (recommendedRes.data as Resource[]) ?? [];
   const announcements = (announcementsRes.data as Announcement[]) ?? [];
-  const bookmarkSet = new Set(bookmarkIds);
 
   const stats = [
     {
       label: "Available Notes",
+      shortLabel: "Notes",
       value: notesCountRes.count ?? 0,
       icon: BookOpen,
       href: "/resources?type=notes",
@@ -125,6 +100,7 @@ export default async function StudentDashboardPage() {
     },
     {
       label: "Question Papers",
+      shortLabel: "PYQs",
       value: qpCountRes.count ?? 0,
       icon: FileText,
       href: "/resources?type=question_paper",
@@ -132,6 +108,7 @@ export default async function StudentDashboardPage() {
     },
     {
       label: "Internal Papers",
+      shortLabel: "IA",
       value: iaCountRes.count ?? 0,
       icon: ClipboardList,
       href: "/resources?type=internal_paper",
@@ -139,6 +116,7 @@ export default async function StudentDashboardPage() {
     },
     {
       label: "Saved Resources",
+      shortLabel: "Saved",
       value: bookmarkIds.length,
       icon: Bookmark,
       href: "/dashboard/bookmarks",
@@ -154,19 +132,22 @@ export default async function StudentDashboardPage() {
       icon: BookOpen,
     },
     {
-      title: "Previous Papers",
+      title: "PYQs",
+      desktopTitle: "Previous Papers",
       description: "University exam archives",
       href: "/resources?type=question_paper",
       icon: FileText,
     },
     {
-      title: "Internal Papers",
+      title: "IA Papers",
+      desktopTitle: "Internal Papers",
       description: "IA 1, IA 2 & IA 3 papers",
       href: "/resources?type=internal_paper",
       icon: ClipboardList,
     },
     {
-      title: "Lab Resources",
+      title: "Lab",
+      desktopTitle: "Lab Resources",
       description: "Lab manuals & viva guides",
       href: "/resources?type=lab_resource",
       icon: FlaskConical,
@@ -174,9 +155,41 @@ export default async function StudentDashboardPage() {
   ];
 
   return (
-    <div className="space-y-8">
-      {/* 1. Welcome Header */}
-      <section className="bento-card p-6 sm:p-7 glass-surface">
+    <div className="space-y-6 md:space-y-8">
+      {/* Mobile Editorial Welcome (Stitch UI) */}
+      <section className="md:hidden space-y-4">
+        <div className="space-y-1">
+          <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[#4B1D6E]">
+            {profile.department?.code ?? "DEPT"} ·{" "}
+            {profile.semester?.semester_number
+              ? `SEMESTER ${profile.semester.semester_number}`
+              : "SEMESTER —"}
+          </p>
+          <h1 className="text-2xl font-extrabold tracking-tight text-[#2A1508]">
+            Welcome back, {profile.full_name}
+          </h1>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2.5">
+          <Link href="/resources">
+            <Button className="w-full h-10 rounded-full gap-1.5 text-sm">
+              Explore Library
+              <ArrowRight className="h-4 w-4" />
+            </Button>
+          </Link>
+          <Link href="/subjects">
+            <Button
+              variant="outline"
+              className="w-full h-10 rounded-full bg-[#FFFDF7] text-sm"
+            >
+              Browse Subjects
+            </Button>
+          </Link>
+        </div>
+      </section>
+
+      {/* Desktop Welcome Header (Untouched) */}
+      <section className="hidden md:block bento-card p-7 glass-surface">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
@@ -189,7 +202,7 @@ export default async function StudentDashboardPage() {
                 </Badge>
               ) : null}
             </div>
-            <h1 className="text-2xl font-extrabold tracking-tight text-[#2A1508] sm:text-3xl">
+            <h1 className="text-3xl font-extrabold tracking-tight text-[#2A1508]">
               Welcome back, {profile.full_name}
             </h1>
             <p className="text-sm text-[#6B5647]">
@@ -235,8 +248,35 @@ export default async function StudentDashboardPage() {
         </section>
       ) : null}
 
-      {/* 2. Bento Statistics Cards */}
-      <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      {/* Mobile Compact 4-Metric Strip (Stitch UI) */}
+      <section
+        aria-label="Library overview"
+        className="grid grid-cols-4 md:hidden rounded-2xl border border-[#2A1508]/12 bg-[#FFFDF7] p-3"
+      >
+        {stats.map((stat, idx) => (
+          <Link
+            key={stat.label}
+            href={stat.href}
+            className={`flex flex-col items-center gap-0.5 ${
+              idx > 0 ? "border-l border-[#2A1508]/10" : ""
+            }`}
+          >
+            <span
+              className={`text-lg font-extrabold tabular-nums ${
+                idx === 0 ? "text-[#4B1D6E]" : "text-[#2A1508]"
+              }`}
+            >
+              {stat.value}
+            </span>
+            <span className="text-[11px] font-semibold text-[#6B5647]">
+              {stat.shortLabel}
+            </span>
+          </Link>
+        ))}
+      </section>
+
+      {/* Desktop Bento Statistics Cards (Untouched) */}
+      <section className="hidden md:grid grid-cols-4 gap-4">
         {stats.map((stat) => {
           const Icon = stat.icon;
           return (
@@ -259,26 +299,29 @@ export default async function StudentDashboardPage() {
         })}
       </section>
 
-      {/* 3. Quick Access & Recently Viewed */}
+      {/* Quick Access & Continue Reading */}
       <section className="grid gap-5 lg:grid-cols-12">
         <div className="lg:col-span-7 space-y-3">
           <h2 className="text-base font-bold text-[#2A1508]">Quick Access</h2>
-          <div className="grid grid-cols-2 gap-3.5">
+          <div className="grid grid-cols-2 gap-3 md:gap-3.5">
             {quickAccess.map((item) => {
               const Icon = item.icon;
               return (
                 <Link
                   key={item.title}
                   href={item.href}
-                  className="bento-card p-4 group"
+                  className="bento-card p-3.5 md:p-4 group flex items-center gap-3 md:block"
                 >
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F5D328]/25 text-[#4B1D6E] group-hover:bg-[#F5D328] transition-colors">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F5D328]/25 text-[#4B1D6E] group-hover:bg-[#F5D328] transition-colors">
                     <Icon className="h-5 w-5" />
                   </div>
-                  <p className="mt-3 text-sm font-bold text-[#2A1508]">
-                    {item.title}
+                  <p className="md:mt-3 text-sm font-bold text-[#2A1508]">
+                    <span className="md:hidden">{item.title}</span>
+                    <span className="hidden md:inline">
+                      {item.desktopTitle ?? item.title}
+                    </span>
                   </p>
-                  <p className="mt-0.5 text-xs text-[#6B5647]">
+                  <p className="hidden md:block mt-0.5 text-xs text-[#6B5647]">
                     {item.description}
                   </p>
                 </Link>
@@ -291,89 +334,6 @@ export default async function StudentDashboardPage() {
           <h2 className="text-base font-bold text-[#2A1508]">Continue Reading</h2>
           <RecentlyViewedSection />
         </div>
-      </section>
-
-      {/* 4. Recommended for Department & Semester */}
-      <section className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-lg font-bold text-[#2A1508]">
-              Recommended for Your Semester
-            </h2>
-            <p className="text-xs text-[#6B5647]">
-              Curated for {profile.department?.code ?? "your department"}{" "}
-              {profile.semester?.semester_number
-                ? `· Semester ${profile.semester.semester_number}`
-                : ""}
-            </p>
-          </div>
-          <Link
-            href="/resources"
-            className="text-xs font-semibold text-[#4B1D6E] hover:underline"
-          >
-            View all →
-          </Link>
-        </div>
-
-        {recommendedResources.length > 0 ? (
-          <div className="grid gap-4 md:grid-cols-2">
-            {recommendedResources.map((resource) => (
-              <ResourceCard
-                key={resource.id}
-                resource={resource}
-                userId={profile.id}
-                isBookmarked={bookmarkSet.has(resource.id)}
-              />
-            ))}
-          </div>
-        ) : (
-          <EmptyState
-            icon={BookOpen}
-            title="No semester-specific resources yet"
-            description="Resources uploaded for your department and semester will automatically appear here."
-            action={
-              <Link href="/resources">
-                <Button variant="outline" size="sm">
-                  Browse All Resources
-                </Button>
-              </Link>
-            }
-          />
-        )}
-      </section>
-
-      {/* 5. Recently Added Resources */}
-      <section className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold text-[#2A1508]">
-            Recently Added Resources
-          </h2>
-          <Link
-            href="/resources"
-            className="text-xs font-semibold text-[#4B1D6E] hover:underline"
-          >
-            Explore all →
-          </Link>
-        </div>
-
-        {recentResources.length > 0 ? (
-          <div className="grid gap-4 md:grid-cols-2">
-            {recentResources.map((resource) => (
-              <ResourceCard
-                key={resource.id}
-                resource={resource}
-                userId={profile.id}
-                isBookmarked={bookmarkSet.has(resource.id)}
-              />
-            ))}
-          </div>
-        ) : (
-          <EmptyState
-            icon={FileText}
-            title="Library is ready for uploads"
-            description="Approved notes, question papers, and lab manuals will show up here once uploaded."
-          />
-        )}
       </section>
     </div>
   );

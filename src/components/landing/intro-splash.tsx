@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
+import { GraduationCap } from "lucide-react";
 import { Progress } from "@/components/ui/progress-1";
 
 const INTRO_SESSION_KEY = "academia_intro_seen_v1";
@@ -60,18 +60,15 @@ export function IntroSplash() {
       }`}
       aria-label="Academia loading"
     >
-      {/* Centerpiece: Logo + Radix Progress Line */}
+      {/* Centerpiece: Stitch Logo + Radix Progress Line */}
       <div className="relative flex flex-col items-center justify-center gap-6">
-        <div className="animate-logo-enter">
-          <Image
-            src="/academia-logo.png"
-            alt="Academia"
-            width={280}
-            height={180}
-            priority
-            unoptimized
-            className="h-32 w-auto select-none object-contain sm:h-40"
-          />
+        <div className="animate-logo-enter flex flex-col items-center gap-3.5">
+          <span className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-[#4B1D6E] text-[#FBF5E0] shadow-md">
+            <GraduationCap className="h-8 w-8" />
+          </span>
+          <span className="text-2xl font-extrabold tracking-tight text-[#2A1508]">
+            ACADEMIA
+          </span>
         </div>
 
         <Progress

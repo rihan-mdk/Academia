@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
+import { AcademiaLogo } from "@/components/brand/logo";
 import {
   ArrowLeft,
   BookOpen,
@@ -32,29 +31,14 @@ import type { Profile } from "@/types/database";
 function AdminBrand() {
   const { open } = useSidebar();
   return (
-    <Link
-      href="/admin"
-      className="flex items-center justify-center md:justify-start gap-2 px-0.5 py-1 focus:outline-none"
-    >
-      <Image
-        src="/academia-logo.png"
-        alt="Academia"
-        width={110}
-        height={70}
-        priority
-        unoptimized
-        className={
-          open
-            ? "h-10 w-auto object-contain transition-all duration-200"
-            : "h-8 w-auto object-contain transition-all duration-200"
-        }
-      />
+    <div className="flex items-center justify-center md:justify-start gap-2 px-0.5 py-1">
+      <AcademiaLogo href="/admin" size="md" iconOnly={!open} />
       {open ? (
         <span className="rounded-md bg-[#4B1D6E] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#F5D328]">
           Admin
         </span>
       ) : null}
-    </Link>
+    </div>
   );
 }
 

@@ -34,12 +34,15 @@ export default async function BookmarksPage() {
     .filter((r): r is Resource => Boolean(r));
 
   return (
-    <div className="space-y-6">
-      <div>
+    <div className="space-y-5 md:space-y-6">
+      <div className="flex items-center justify-between gap-3 md:block">
         <h1 className="text-2xl font-extrabold tracking-tight text-[#2A1508]">
-          Saved Bookmarks
+          Saved Resources
         </h1>
-        <p className="mt-1 text-sm text-[#6B5647]">
+        <span className="md:hidden font-mono text-xs font-semibold text-[#6B5647] tabular-nums">
+          {resources.length} saved
+        </span>
+        <p className="hidden md:block mt-1 text-sm text-[#6B5647]">
           Quick access to the notes, question papers, and lab manuals you
           bookmarked.
         </p>

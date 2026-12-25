@@ -142,20 +142,26 @@ export default async function LandingPage() {
 
               {/* Action Buttons */}
               <div
-                className="animate-fade-up flex flex-wrap items-center gap-3.5 pt-2"
+                className="animate-fade-up flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 pt-2"
                 style={{ animationDelay: "0.28s" }}
               >
-                <Link href="/resources">
-                  <Button size="lg" className="gap-2 font-semibold">
+                <Link href="/resources" className="w-full sm:w-auto">
+                  <Button
+                    size="lg"
+                    className="w-full sm:w-auto h-12 md:h-11 rounded-full md:rounded-xl gap-2 font-semibold"
+                  >
                     Explore Resources
                     <ArrowRight className="h-4 w-4" />
                   </Button>
                 </Link>
-                <Link href={isAuthenticated ? "/dashboard" : "/register"}>
+                <Link
+                  href={isAuthenticated ? "/dashboard" : "/register"}
+                  className="w-full sm:w-auto"
+                >
                   <Button
                     variant="outline"
                     size="lg"
-                    className="border-[#FBF5E0]/35 bg-[#FBF5E0]/10 text-[#FBF5E0] hover:bg-[#FBF5E0]/20 hover:border-[#F5D328]/60"
+                    className="w-full sm:w-auto h-12 md:h-11 rounded-full md:rounded-xl border-[#FBF5E0]/35 bg-[#2A1508]/60 md:bg-[#FBF5E0]/10 text-[#FBF5E0] hover:bg-[#FBF5E0]/20 hover:border-[#F5D328]/60"
                   >
                     {isAuthenticated ? "Open Dashboard" : "Get Started"}
                   </Button>
@@ -166,33 +172,35 @@ export default async function LandingPage() {
         </section>
 
         {/* Features Section */}
-        <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+        <section className="mx-auto max-w-7xl px-4 py-12 md:py-20 sm:px-6 lg:px-8">
           <Reveal>
             <div className="max-w-2xl space-y-2">
-              <Badge variant="default">Core Capabilities</Badge>
+              <Badge variant="default" className="hidden md:inline-flex">
+                Core Capabilities
+              </Badge>
               <h2 className="text-2xl font-extrabold tracking-tight text-[#2A1508] sm:text-3xl">
                 Built for how college students actually study
               </h2>
-              <p className="text-sm text-[#6B5647] sm:text-base">
+              <p className="hidden md:block text-sm text-[#6B5647] sm:text-base">
                 Every resource is categorized cleanly so you spend less time
                 searching and more time learning.
               </p>
             </div>
           </Reveal>
 
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-6 md:mt-10 grid grid-cols-2 gap-3 md:gap-5 lg:grid-cols-3">
             {FEATURES.map((feature, idx) => {
               const Icon = feature.icon;
               return (
                 <Reveal key={feature.title} delayMs={idx * 65}>
-                  <div className="bento-card h-full p-6">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F5D328]/25 text-[#4B1D6E]">
+                  <div className="bento-card h-full p-4 md:p-6">
+                    <div className="flex h-9 w-9 md:h-11 md:w-11 items-center justify-center rounded-xl bg-[#F5D328]/25 text-[#4B1D6E]">
                       <Icon className="h-5 w-5" />
                     </div>
-                    <h3 className="mt-4 text-base font-bold text-[#2A1508]">
+                    <h3 className="mt-3 md:mt-4 text-sm md:text-base font-bold text-[#2A1508]">
                       {feature.title}
                     </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-[#6B5647]">
+                    <p className="mt-1 md:mt-2 text-xs md:text-sm leading-relaxed text-[#6B5647] line-clamp-2 md:line-clamp-none">
                       {feature.description}
                     </p>
                   </div>
@@ -207,17 +215,26 @@ export default async function LandingPage() {
           id="about"
           className="border-t border-[#2A1508]/10 bg-[#FFFDF7]"
         >
-          <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+          <div className="mx-auto max-w-7xl px-4 py-12 md:py-20 sm:px-6 lg:px-8">
             <Reveal>
-              <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+              <div className="flex items-center justify-between gap-4 md:items-end">
                 <div className="max-w-xl space-y-2">
-                  <Badge variant="secondary">How It Works</Badge>
-                  <h2 className="text-2xl font-extrabold tracking-tight text-[#2A1508] sm:text-3xl">
-                    From department to module in four steps
+                  <Badge variant="secondary" className="hidden md:inline-flex">
+                    How It Works
+                  </Badge>
+                  <h2 className="text-xl md:text-3xl font-extrabold tracking-tight text-[#2A1508]">
+                    <span className="md:hidden">Four steps to notes</span>
+                    <span className="hidden md:inline">
+                      From department to module in four steps
+                    </span>
                   </h2>
                 </div>
-                <Link href="/subjects">
-                  <Button variant="outline" className="gap-2">
+                <Link href="/subjects" className="shrink-0">
+                  <Button variant="outline" size="sm" className="md:hidden gap-1">
+                    Structure
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Button>
+                  <Button variant="outline" className="hidden md:inline-flex gap-2">
                     Browse Academic Structure
                     <ArrowRight className="h-4 w-4" />
                   </Button>
@@ -225,7 +242,27 @@ export default async function LandingPage() {
               </div>
             </Reveal>
 
-            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {/* Mobile Editorial Step List (Stitch UI) */}
+            <ol className="mt-5 md:hidden rounded-2xl border border-[#2A1508]/12 bg-[#FBF5E0]/55 divide-y divide-[#2A1508]/10">
+              {STEPS.map((item) => (
+                <li key={item.step} className="p-3.5 flex items-center gap-3.5">
+                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#4B1D6E]/12 font-mono text-xs font-bold text-[#4B1D6E]">
+                    {item.step}
+                  </span>
+                  <div className="min-w-0">
+                    <h3 className="text-sm font-bold text-[#2A1508]">
+                      {item.title}
+                    </h3>
+                    <p className="text-xs text-[#6B5647] truncate">
+                      {item.description}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+
+            {/* Desktop 4-Card Grid (Untouched) */}
+            <div className="mt-10 hidden md:grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {STEPS.map((item, idx) => (
                 <Reveal key={item.step} delayMs={idx * 75}>
                   <div className="h-full rounded-2xl border border-[#2A1508]/10 bg-[#FBF5E0]/60 p-5 transition-colors hover:border-[#4B1D6E]/25">
