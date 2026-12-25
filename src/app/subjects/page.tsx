@@ -1,70 +1,110 @@
+import { Suspense } from "react";
 import { AppShell } from "@/components/layout/app-shell";
 import { SupabaseSetupBanner } from "@/components/supabase-setup-banner";
 import { SubjectsBrowserClient } from "@/components/subjects/subjects-browser-client";
+import { DepartmentSelectorGate } from "@/components/resources/department-selector-gate";
+import { DepartmentBar } from "@/components/resources/department-bar";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
+import { getCurrentProfile } from "@/lib/queries/resources";
 import type { Department, Semester, Subject } from "@/types/database";
 
 export const metadata = {
   title: "Subjects & Modules",
 };
 
-export default async function SubjectsPage() {
+export default async function SubjectsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ dept?: string }>;
+}) {
+  const { dept } = await searchParams;
   const configured = isSupabaseConfigured();
 
   let isAuthenticated = false;
+  let userId: string | null = null;
+  let profileDeptId: string | null = null;
   let departments: Department[] = [];
   let semesters: Semester[] = [];
   let subjects: Subject[] = [];
 
   if (configured) {
     const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    isAuthenticated = Boolean(user);
-
-    const [deptRes, semRes, subRes] = await Promise.all([
+    const [profile, deptRes] = await Promise.all([
+      getCurrentProfile(supabase),
       supabase.from("departments").select("*").order("code"),
-      supabase.from("semesters").select("*").order("semester_number"),
-      supabase
-        .from("subjects")
-        .select(
-          `
-          *,
-          department:departments(id, name, code),
-          semester:semesters(id, semester_number)
-        `
-        )
-        .order("subject_code"),
     ]);
 
+    isAuthenticated = Boolean(profile);
+    userId = profile?.id ?? null;
+    profileDeptId = profile?.department_id ?? null;
     departments = (deptRes.data as Department[]) ?? [];
-    semesters = (semRes.data as Semester[]) ?? [];
-    subjects = (subRes.data as Subject[]) ?? [];
+
+    const activeDepartmentId = dept || profileDeptId || null;
+
+    if (activeDepartmentId) {
+      const [semRes, subRes] = await Promise.all([
+        supabase.from("semesters").select("*").order("semester_number"),
+        supabase
+          .from("subjects")
+          .select(
+            `
+            *,
+            department:departments(id, name, code),
+            semester:semesters(id, semester_number)
+          `
+          )
+          .eq("department_id", activeDepartmentId)
+          .order("subject_code"),
+      ]);
+
+      semesters = (semRes.data as Semester[]) ?? [];
+      subjects = (subRes.data as Subject[]) ?? [];
+    }
   }
+
+  const activeDepartmentId = dept || profileDeptId || null;
+  const activeDepartment =
+    departments.find((d) => d.id === activeDepartmentId) ?? null;
 
   return (
     <AppShell isAuthenticated={isAuthenticated}>
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
-        <div className="mb-8 space-y-2">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8 space-y-6">
+        <div className="space-y-2">
           <h1 className="text-3xl font-extrabold tracking-tight text-[#2A1508]">
             Subjects &amp; Modules
           </h1>
           <p className="text-sm text-[#6B5647]">
-            Navigate by department and semester to access module-wise notes,
-            previous papers, internal assessments, and lab manuals.
+            Navigate by semester to access module-wise notes, previous papers,
+            internal assessments, and lab manuals for your department.
           </p>
         </div>
 
         {!configured ? (
           <SupabaseSetupBanner />
-        ) : (
-          <SubjectsBrowserClient
+        ) : !activeDepartment ? (
+          <DepartmentSelectorGate
             departments={departments}
-            semesters={semesters}
-            subjects={subjects}
+            basePath="/subjects"
+            userId={userId}
+            saveToProfile={isAuthenticated && !profileDeptId}
           />
+        ) : (
+          <Suspense
+            fallback={
+              <div className="h-48 animate-pulse rounded-2xl bg-[#FFFDF7]" />
+            }
+          >
+            <DepartmentBar
+              departments={departments}
+              activeDepartment={activeDepartment}
+              basePath="/subjects"
+            />
+            <SubjectsBrowserClient
+              semesters={semesters}
+              subjects={subjects}
+            />
+          </Suspense>
         )}
       </main>
     </AppShell>

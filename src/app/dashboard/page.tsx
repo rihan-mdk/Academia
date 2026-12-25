@@ -45,6 +45,40 @@ export default async function StudentDashboardPage() {
     return null;
   }
 
+  const deptId = profile.department_id;
+
+  const notesQuery = supabase
+    .from("resources")
+    .select("id", { count: "exact", head: true })
+    .eq("approval_status", "approved")
+    .eq("resource_type", "notes");
+
+  const qpQuery = supabase
+    .from("resources")
+    .select("id", { count: "exact", head: true })
+    .eq("approval_status", "approved")
+    .eq("resource_type", "question_paper");
+
+  const iaQuery = supabase
+    .from("resources")
+    .select("id", { count: "exact", head: true })
+    .eq("approval_status", "approved")
+    .eq("resource_type", "internal_paper");
+
+  const recentQuery = supabase
+    .from("resources")
+    .select(RESOURCE_SELECT)
+    .eq("approval_status", "approved")
+    .order("created_at", { ascending: false })
+    .limit(4);
+
+  if (deptId) {
+    notesQuery.eq("department_id", deptId);
+    qpQuery.eq("department_id", deptId);
+    iaQuery.eq("department_id", deptId);
+    recentQuery.eq("department_id", deptId);
+  }
+
   const [
     notesCountRes,
     qpCountRes,
@@ -54,28 +88,11 @@ export default async function StudentDashboardPage() {
     recommendedRes,
     announcementsRes,
   ] = await Promise.all([
-    supabase
-      .from("resources")
-      .select("id", { count: "exact", head: true })
-      .eq("approval_status", "approved")
-      .eq("resource_type", "notes"),
-    supabase
-      .from("resources")
-      .select("id", { count: "exact", head: true })
-      .eq("approval_status", "approved")
-      .eq("resource_type", "question_paper"),
-    supabase
-      .from("resources")
-      .select("id", { count: "exact", head: true })
-      .eq("approval_status", "approved")
-      .eq("resource_type", "internal_paper"),
+    notesQuery,
+    qpQuery,
+    iaQuery,
     getUserBookmarkedIds(supabase, profile.id),
-    supabase
-      .from("resources")
-      .select(RESOURCE_SELECT)
-      .eq("approval_status", "approved")
-      .order("created_at", { ascending: false })
-      .limit(4),
+    recentQuery,
     profile.department_id && profile.semester_id
       ? supabase
           .from("resources")

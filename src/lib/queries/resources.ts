@@ -77,12 +77,19 @@ export async function getUserBookmarkedIds(
 
 export async function getApprovedResources(
   supabase: SupabaseClient,
-  limit = 50
+  limit = 50,
+  departmentId?: string | null
 ): Promise<Resource[]> {
-  const { data } = await supabase
+  let query = supabase
     .from("resources")
     .select(RESOURCE_SELECT)
-    .eq("approval_status", "approved")
+    .eq("approval_status", "approved");
+
+  if (departmentId) {
+    query = query.eq("department_id", departmentId);
+  }
+
+  const { data } = await query
     .order("created_at", { ascending: false })
     .limit(limit);
 

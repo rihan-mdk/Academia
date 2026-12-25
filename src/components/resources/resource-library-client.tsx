@@ -15,7 +15,6 @@ import { Select } from "@/components/ui/select";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ResourceCard } from "@/components/resources/resource-card";
 import type {
-  Department,
   Module,
   Resource,
   Semester,
@@ -24,7 +23,6 @@ import type {
 
 interface ResourceLibraryClientProps {
   resources: Resource[];
-  departments: Department[];
   semesters: Semester[];
   subjects: Subject[];
   modules: Module[];
@@ -43,7 +41,6 @@ const RESOURCE_CATEGORIES = [
 
 export function ResourceLibraryClient({
   resources,
-  departments,
   semesters,
   subjects,
   modules,
@@ -55,9 +52,6 @@ export function ResourceLibraryClient({
   const [query, setQuery] = useState(searchParams.get("q") ?? "");
   const [resourceType, setResourceType] = useState(
     searchParams.get("type") ?? ""
-  );
-  const [departmentId, setDepartmentId] = useState(
-    searchParams.get("dept") ?? ""
   );
   const [semesterId, setSemesterId] = useState(searchParams.get("sem") ?? "");
   const [subjectId, setSubjectId] = useState(searchParams.get("subject") ?? "");
@@ -78,20 +72,18 @@ export function ResourceLibraryClient({
 
   const availableSubjects = useMemo(
     () =>
-      subjects.filter(
-        (s) =>
-          (!departmentId || s.department_id === departmentId) &&
-          (!semesterId || s.semester_id === semesterId)
-      ),
-    [subjects, departmentId, semesterId]
+      subjects.filter((s) => !semesterId || s.semester_id === semesterId),
+    [subjects, semesterId]
   );
 
   const availableModules = useMemo(
     () =>
       subjectId
         ? modules.filter((m) => m.subject_id === subjectId)
-        : modules,
-    [modules, subjectId]
+        : modules.filter((m) =>
+            availableSubjects.some((s) => s.id === m.subject_id)
+          ),
+    [modules, subjectId, availableSubjects]
   );
 
   const filteredResources = useMemo(() => {
@@ -99,7 +91,6 @@ export function ResourceLibraryClient({
 
     return resources.filter((r) => {
       if (resourceType && r.resource_type !== resourceType) return false;
-      if (departmentId && r.department_id !== departmentId) return false;
       if (semesterId && r.semester_id !== semesterId) return false;
       if (subjectId && r.subject_id !== subjectId) return false;
       if (moduleId && r.module_id !== moduleId) return false;
@@ -128,7 +119,6 @@ export function ResourceLibraryClient({
     resources,
     query,
     resourceType,
-    departmentId,
     semesterId,
     subjectId,
     moduleId,
@@ -138,7 +128,6 @@ export function ResourceLibraryClient({
   function resetFilters() {
     setQuery("");
     setResourceType("");
-    setDepartmentId("");
     setSemesterId("");
     setSubjectId("");
     setModuleId("");
@@ -148,7 +137,6 @@ export function ResourceLibraryClient({
   const hasActiveFilters = Boolean(
     query ||
       resourceType ||
-      departmentId ||
       semesterId ||
       subjectId ||
       moduleId ||
@@ -233,24 +221,7 @@ export function ResourceLibraryClient({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          <Select
-            value={departmentId}
-            onChange={(e) => {
-              setDepartmentId(e.target.value);
-              setSubjectId("");
-              setModuleId("");
-            }}
-            aria-label="Filter by department"
-          >
-            <option value="">All Departments</option>
-            {departments.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.code} — {d.name}
-              </option>
-            ))}
-          </Select>
-
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Select
             value={semesterId}
             onChange={(e) => {
