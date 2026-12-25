@@ -20,14 +20,16 @@ export default async function StudentSubmitPage() {
   if (!profile) return null;
 
   return (
-    <div className="max-w-2xl space-y-6">
-      <div>
+    <div className="max-w-2xl space-y-5 md:space-y-6">
+      <div className="space-y-1">
+        <p className="md:hidden font-mono text-xs font-semibold uppercase tracking-wider text-[#4B1D6E]">
+          CONTRIBUTE
+        </p>
         <h1 className="text-2xl font-extrabold tracking-tight text-[#2A1508]">
-          Contribute Academic Resource
+          Contribute Resource
         </h1>
-        <p className="mt-1 text-sm text-[#6B5647]">
-          Upload notes, question papers, or lab manuals. Submissions are
-          reviewed by an administrator before becoming publicly available.
+        <p className="text-sm text-[#6B5647]">
+          Share verified notes, past papers, or lab manuals with your peers.
         </p>
       </div>
 

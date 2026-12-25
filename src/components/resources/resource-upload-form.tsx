@@ -250,7 +250,7 @@ export function ResourceUploadForm({
         />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4">
         <div className="space-y-1.5">
           <Label htmlFor="resourceType">Resource Category</Label>
           <Select
@@ -277,7 +277,7 @@ export function ResourceUploadForm({
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4">
         <div className="space-y-1.5">
           <Label htmlFor="departmentId">Department</Label>
           <Select
@@ -319,7 +319,7 @@ export function ResourceUploadForm({
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4">
         <div className="space-y-1.5">
           <Label htmlFor="subjectId">Subject</Label>
           <Select
@@ -447,12 +447,14 @@ export function ResourceUploadForm({
                 exit={{ opacity: 0 }}
                 className="flex flex-col items-center justify-center"
               >
-                <FileUp className="h-7 w-7 text-[#4B1D6E]" />
-                <p className="mt-2 text-sm font-semibold text-[#2A1508]">
-                  {file ? file.name : "Click to select a PDF file"}
+                <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#F5D328]/30 text-[#4B1D6E]">
+                  <FileUp className="h-5 w-5" />
+                </span>
+                <p className="mt-2.5 text-sm font-semibold text-[#2A1508]">
+                  {file ? file.name : "Select a PDF file"}
                 </p>
                 <p className="mt-0.5 text-xs text-[#6B5647]">
-                  PDF format only · Max 50 MB recommended
+                  PDF format only · Max 50 MB
                 </p>
               </motion.div>
             )}
@@ -469,7 +471,11 @@ export function ResourceUploadForm({
         </label>
       </div>
 
-      <Button type="submit" className="w-full" disabled={loading}>
+      <Button
+        type="submit"
+        className="w-full h-12 rounded-full md:h-10 md:rounded-xl gap-2"
+        disabled={loading}
+      >
         {loading ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -478,7 +484,10 @@ export function ResourceUploadForm({
         ) : mode === "admin" ? (
           "Upload & Publish Resource"
         ) : (
-          "Submit for Admin Review"
+          <>
+            <FileUp className="h-4 w-4" />
+            Submit for Review
+          </>
         )}
       </Button>
     </form>
